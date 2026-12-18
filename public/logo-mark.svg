@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <defs>
+    <linearGradient id="pvLogoGold" x1="20" y1="18" x2="108" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FAF0D7" />
+      <stop offset="50%" stop-color="#E5C07B" />
+      <stop offset="100%" stop-color="#B07D3B" />
+    </linearGradient>
+    <linearGradient id="pvLogoIvory" x1="25" y1="22" x2="96" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#DFD7C8" />
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="30" fill="#121215" stroke="url(#pvLogoGold)" stroke-opacity="0.38" stroke-width="2" />
+  <!-- Oven Arch -->
+  <path d="M44 26 C52 19, 76 19, 84 26" stroke="url(#pvLogoGold)" stroke-opacity="0.55" stroke-width="1.6" stroke-linecap="round" />
+  <circle cx="64" cy="18" r="2.2" fill="#DC2626" />
+  <!-- Calligraphic Italic P -->
+  <path
+    d="M38 40 C40 34, 46 31, 57 31 L71 31 C83 31, 88 38, 86 48 C83 59, 73 65, 60 65 L50 65 L42 93 C40 99, 38 102, 33 102 C29 102, 27 99, 29 95 C30 92, 32 91, 34 86 L46 45 C47 41, 46 39, 42 40 C40 40, 39 41, 38 40 Z M58 38 L52 58 L61 58 C69 58, 74 54, 76 47 C77 41, 74 38, 67 38 Z"
+    fill="url(#pvLogoIvory)"
+    fill-rule="evenodd"
+  />
+  <!-- Interlocked Gold Italic V -->
+  <path
+    d="M59 53 C64 52, 68 54, 70 60 L75 88 C82 74, 89 59, 93 45 C94 40, 92 37, 88 36 C86 36, 87 31, 91 31 L101 31 C105 31, 106 34, 103 39 C97 53, 86 80, 75 101 C73 104, 71 105, 68 105 C65 105, 64 103, 63 99 L58 64 C57 60, 56 58, 53 58 C51 58, 52 54, 59 53 Z"
+    fill="url(#pvLogoGold)"
+    stroke="#121215"
+    stroke-width="2.5"
+    paint-order="stroke"
+  />
+  <circle cx="64" cy="112" r="2.8" fill="#DC2626" />
+</svg>

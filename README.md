@@ -20,3 +20,6 @@ npm run dev
 ```bash
 npm run build
 ```
+
+---
+Designed & Crafted by **Srinath** · [View Portfolio ↗](https://lyagalasrinath.framer.website/)

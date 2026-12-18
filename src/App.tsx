@@ -547,9 +547,25 @@ export function App() {
             <div className="font-display text-6xl sm:text-8xl tracking-tight leading-none">
               PIZZAVIEW
             </div>
-            <p className="text-xs text-red-100/80">
-              © {new Date().getFullYear()} PizzaView Wood-Fired Studio. All 50 items baked fresh to order.
-            </p>
+            <div className="flex flex-col sm:items-end gap-3">
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="text-xs sm:text-sm text-red-100/90">
+                  Designed &amp; Crafted by <strong className="font-semibold text-white">Srinath</strong>
+                </span>
+                <a
+                  href="https://lyagalasrinath.framer.website/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white text-[#111111] hover:bg-neutral-100 text-xs font-bold tracking-wide shadow-md transition-transform hover:scale-105"
+                >
+                  <span>View Portfolio</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+              <p className="text-xs text-red-100/80">
+                © {new Date().getFullYear()} PizzaView Wood-Fired Studio. All 50 items baked fresh to order.
+              </p>
+            </div>
           </div>
         </div>
       </footer>

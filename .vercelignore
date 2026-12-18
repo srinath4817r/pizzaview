@@ -1,0 +1,7 @@
+scripts/
+raw-assets/
+*.log
+.env
+.env.*
+.vscode/
+.idea/

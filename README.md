@@ -16,10 +16,12 @@ npm install
 npm run dev
 ```
 
-## Production Build
+## Production Build & Vercel Deploy
 ```bash
 npm run build
 ```
+
+Configured with [`vercel.json`](./vercel.json) (`vite` framework preset, output directory `dist`, immutable static asset caching for `/food/`, `/toppings/`, `/assets/`, SPA rewrites, and HTTP security headers). Import `https://github.com/srinath4817r/pizzaview` directly in Vercel for automatic deployments on every push to `main`.
 
 ---
 Designed & Crafted by **Srinath** · [View Portfolio ↗](https://lyagalasrinath.framer.website/)

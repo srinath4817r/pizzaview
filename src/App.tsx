@@ -44,7 +44,7 @@ export function App() {
 
   const [activeCategory, setActiveCategory] = useState<CategoryKey>('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [vegOnly, setVegOnly] = useState(false);
+  const [dietFilter, setDietFilter] = useState<'all' | 'veg' | 'nonveg'>('all');
 
   const [previewItem, setPreviewItem] = useState<MenuItem | null>(null);
   const [bagOpen, setBagOpen] = useState(false);
@@ -501,12 +501,12 @@ export function App() {
         <MenuCatalogSection
           activeCategory={activeCategory}
           searchQuery={searchQuery}
-          vegOnly={vegOnly}
+          dietFilter={dietFilter}
           bagLines={bagLines}
           darkMode={darkMode}
           onCategoryChange={setActiveCategory}
           onSearchChange={setSearchQuery}
-          onVegOnlyToggle={() => setVegOnly((v) => !v)}
+          onDietFilterChange={setDietFilter}
           onInspectItem={setPreviewItem}
           onQuickAdd={handleQuickAdd}
           onUpdateQty={handleUpdateQty}

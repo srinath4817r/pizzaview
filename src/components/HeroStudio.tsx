@@ -15,6 +15,7 @@ import type { BagLine } from './BagDrawer';
 import { formatINR } from '../utils/currency';
 import { getIngredientThumb } from '../utils/ingredientThumb';
 import { BubbleButton } from './BubbleButton';
+import { DietaryTag } from './DietaryTag';
 
 interface HeroStudioProps {
   railItems: MenuItem[];
@@ -41,6 +42,7 @@ export const HeroStudio: React.FC<HeroStudioProps> = ({
   const [clockDir, setClockDir] = useState<1 | -1>(1);
   const [rotZ, setRotZ] = useState(0);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
+  const [isDraggingStage, setIsDraggingStage] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
 
@@ -90,6 +92,7 @@ export const HeroStudio: React.FC<HeroStudioProps> = ({
   };
 
   const handleStagePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    setIsDraggingStage(true);
     dragRef.current = {
       active: true,
       moved: false,
@@ -140,6 +143,7 @@ export const HeroStudio: React.FC<HeroStudioProps> = ({
   };
 
   const handleStagePointerUp = () => {
+    setIsDraggingStage(false);
     if (dragRef.current.active && !dragRef.current.moved) {
       onInspectItem(active);
     }
@@ -201,7 +205,8 @@ export const HeroStudio: React.FC<HeroStudioProps> = ({
                 exit={{ opacity: 0, y: -10, transition: { duration: 0.14 } }}
                 transition={{ duration: 0.24 }}
               >
-                <div className="flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-neutral-400 mb-1">
+                <div className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-[0.2em] text-neutral-400 mb-1.5">
+                  <DietaryTag veg={active.veg} size="sm" />
                   <img
                     src={active.image}
                     alt=""
@@ -330,7 +335,7 @@ export const HeroStudio: React.FC<HeroStudioProps> = ({
               className="relative w-full flex items-center justify-center min-h-[320px] sm:min-h-[410px] cursor-grab active:cursor-grabbing select-none touch-none"
               style={{ perspective: 1100 }}
             >
-              {/* Dimmed Adjacent Orbit Piece 1 (Top-Right): Click rolls clockwise into center */}
+              {/* Dimmed Adjacent Orbit Piece 1 (Top-Right): Click grows & rolls clockwise into center */}
               <motion.button
                 type="button"
                 onPointerDown={(e) => e.stopPropagation()}
@@ -339,24 +344,50 @@ export const HeroStudio: React.FC<HeroStudioProps> = ({
                   e.stopPropagation();
                   selectWithClockRoll(nextOrbitItem.id, 1);
                 }}
-                whileHover={{ scale: 1.08, opacity: 0.85 }}
+                whileHover={{ scale: 1.12, opacity: 0.9 }}
                 title={`Roll in ${nextOrbitItem.name}`}
                 className="hidden sm:flex items-center justify-center absolute top-2 right-4 w-24 h-24 md:w-28 md:h-28 z-30 cursor-pointer transition-opacity"
                 style={{
-                  opacity: 0.45,
-                  filter: 'brightness(0.72) drop-shadow(0 12px 18px rgba(0,0,0,0.45))',
+                  opacity: 0.48,
+                  filter: 'brightness(0.76) drop-shadow(0 12px 20px rgba(0,0,0,0.45))',
                 }}
               >
-                <img
-                  src={nextOrbitItem.image}
-                  alt={nextOrbitItem.name}
-                  draggable={false}
-                  onDragStart={(e) => e.preventDefault()}
-                  className="w-full h-full object-contain pointer-events-none"
-                />
+                <AnimatePresence mode="popLayout">
+                  <motion.img
+                    key={`orbit-next-${nextOrbitItem.id}`}
+                    src={nextOrbitItem.image}
+                    alt={nextOrbitItem.name}
+                    draggable={false}
+                    onDragStart={(e) => e.preventDefault()}
+                    initial={{
+                      opacity: 0,
+                      scale: clockDir > 0 ? 0.45 : 1.45,
+                      x: clockDir > 0 ? 36 : -95,
+                      y: clockDir > 0 ? -24 : 65,
+                      rotate: clockDir > 0 ? 30 : -35,
+                    }}
+                    animate={{
+                      opacity: 1,
+                      scale: 1,
+                      x: 0,
+                      y: 0,
+                      rotate: 0,
+                    }}
+                    exit={{
+                      opacity: 0,
+                      scale: clockDir > 0 ? 1.35 : 0.45,
+                      x: clockDir > 0 ? -75 : 30,
+                      y: clockDir > 0 ? 55 : -20,
+                      rotate: clockDir > 0 ? -28 : 24,
+                      transition: { duration: 0.24 },
+                    }}
+                    transition={{ type: 'spring', stiffness: 210, damping: 22 }}
+                    className="w-full h-full object-contain pointer-events-none"
+                  />
+                </AnimatePresence>
               </motion.button>
 
-              {/* Dimmed Adjacent Orbit Piece 2 (Bottom-Left): Click rolls counter-clockwise into center */}
+              {/* Dimmed Adjacent Orbit Piece 2 (Bottom-Left): Click grows & rolls counter-clockwise into center */}
               <motion.button
                 type="button"
                 onPointerDown={(e) => e.stopPropagation()}
@@ -365,21 +396,47 @@ export const HeroStudio: React.FC<HeroStudioProps> = ({
                   e.stopPropagation();
                   selectWithClockRoll(prevOrbitItem.id, -1);
                 }}
-                whileHover={{ scale: 1.08, opacity: 0.85 }}
+                whileHover={{ scale: 1.12, opacity: 0.9 }}
                 title={`Roll in ${prevOrbitItem.name}`}
                 className="hidden sm:flex items-center justify-center absolute bottom-2 left-4 w-24 h-24 md:w-28 md:h-28 z-30 cursor-pointer transition-opacity"
                 style={{
-                  opacity: 0.45,
-                  filter: 'brightness(0.72) drop-shadow(0 12px 18px rgba(0,0,0,0.45))',
+                  opacity: 0.48,
+                  filter: 'brightness(0.76) drop-shadow(0 12px 20px rgba(0,0,0,0.45))',
                 }}
               >
-                <img
-                  src={prevOrbitItem.image}
-                  alt={prevOrbitItem.name}
-                  draggable={false}
-                  onDragStart={(e) => e.preventDefault()}
-                  className="w-full h-full object-contain pointer-events-none"
-                />
+                <AnimatePresence mode="popLayout">
+                  <motion.img
+                    key={`orbit-prev-${prevOrbitItem.id}`}
+                    src={prevOrbitItem.image}
+                    alt={prevOrbitItem.name}
+                    draggable={false}
+                    onDragStart={(e) => e.preventDefault()}
+                    initial={{
+                      opacity: 0,
+                      scale: clockDir > 0 ? 1.45 : 0.45,
+                      x: clockDir > 0 ? 95 : -36,
+                      y: clockDir > 0 ? -65 : 24,
+                      rotate: clockDir > 0 ? 35 : -30,
+                    }}
+                    animate={{
+                      opacity: 1,
+                      scale: 1,
+                      x: 0,
+                      y: 0,
+                      rotate: 0,
+                    }}
+                    exit={{
+                      opacity: 0,
+                      scale: clockDir > 0 ? 0.45 : 1.35,
+                      x: clockDir > 0 ? -30 : 75,
+                      y: clockDir > 0 ? 20 : -55,
+                      rotate: clockDir > 0 ? -24 : 28,
+                      transition: { duration: 0.24 },
+                    }}
+                    transition={{ type: 'spring', stiffness: 210, damping: 22 }}
+                    className="w-full h-full object-contain pointer-events-none"
+                  />
+                </AnimatePresence>
               </motion.button>
 
               {/* Central Pizza Frame holding Ingredient Callouts anchored directly onto the Pie + Animated Pizza */}
@@ -460,47 +517,68 @@ export const HeroStudio: React.FC<HeroStudioProps> = ({
                   </div>
                 </motion.div>
 
-                {/* Central Bright Spotlight Pizza with Clock-Roll Entrance & Smooth Drag Rotation */}
-                <AnimatePresence mode="wait">
+                {/* Ambient Spotlight Ember Glow Aura (pulses smoothly on item change) */}
+                <motion.div
+                  key={`glow-${active.id}`}
+                  initial={{ opacity: 0.85, scale: 0.65 }}
+                  animate={{ opacity: 0.35, scale: 1.06 }}
+                  transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+                  className="pointer-events-none absolute inset-4 rounded-full blur-2xl z-10"
+                  style={{
+                    background: `radial-gradient(circle, ${active.accentColor}66 0%, rgba(220,38,38,0.22) 48%, transparent 75%)`,
+                  }}
+                />
+
+                {/* Central Bright Spotlight Pizza: Growing Clock-Arc Orbit Transition + Independent Silky 360° Drag Rotation */}
+                <AnimatePresence mode="popLayout">
                   <motion.div
                     key={active.id}
                     initial={{
-                      opacity: 0,
-                      x: clockDir > 0 ? 115 : -115,
-                      y: clockDir > 0 ? -85 : 85,
-                      scale: 0.56,
-                      rotateZ: clockDir > 0 ? 42 : -42,
+                      opacity: 0.42,
+                      x: clockDir > 0 ? 175 : -175,
+                      y: clockDir > 0 ? -115 : 115,
+                      scale: 0.34,
+                      rotateZ: clockDir > 0 ? 55 : -55,
                     }}
                     animate={{
                       opacity: 1,
                       x: 0,
                       y: 0,
                       scale: 1,
-                      rotateZ: active.isPizza ? rotZ : 0,
-                      rotateX: tilt.rx,
-                      rotateY: tilt.ry,
+                      rotateZ: 0,
                     }}
                     exit={{
                       opacity: 0,
-                      x: clockDir > 0 ? -110 : 110,
-                      y: clockDir > 0 ? 85 : -85,
-                      scale: 0.58,
-                      rotateZ: clockDir > 0 ? -38 : 38,
-                      transition: { duration: 0.22 },
+                      x: clockDir > 0 ? -170 : 170,
+                      y: clockDir > 0 ? 115 : -115,
+                      scale: 0.34,
+                      rotateZ: clockDir > 0 ? -50 : 50,
+                      transition: { duration: 0.3, ease: [0.22, 1, 0.36, 1] },
                     }}
-                    transition={{ type: 'spring', stiffness: 205, damping: 21 }}
+                    transition={{ type: 'spring', stiffness: 185, damping: 20, mass: 0.9 }}
                     className="relative z-20 w-full h-full flex items-center justify-center"
                     style={{ transformStyle: 'preserve-3d' }}
                   >
-                    <img
-                      src={active.image}
-                      alt={active.name}
-                      draggable={false}
-                      onDragStart={(e) => e.preventDefault()}
-                      className={`w-full h-full object-contain pointer-events-none ${
-                        darkMode ? 'cutout-shadow' : 'cutout-shadow-light'
-                      }`}
-                    />
+                    <div
+                      className="w-full h-full flex items-center justify-center"
+                      style={{
+                        transformStyle: 'preserve-3d',
+                        transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) rotateZ(${active.isPizza ? rotZ : 0}deg)`,
+                        transition: isDraggingStage
+                          ? 'none'
+                          : 'transform 240ms cubic-bezier(0.22, 1, 0.36, 1)',
+                      }}
+                    >
+                      <img
+                        src={active.image}
+                        alt={active.name}
+                        draggable={false}
+                        onDragStart={(e) => e.preventDefault()}
+                        className={`w-full h-full object-contain pointer-events-none ${
+                          darkMode ? 'cutout-shadow' : 'cutout-shadow-light'
+                        }`}
+                      />
+                    </div>
                   </motion.div>
                 </AnimatePresence>
               </div>
@@ -615,13 +693,9 @@ export const HeroStudio: React.FC<HeroStudioProps> = ({
                       {item.name}
                     </span>
                   </div>
-                  <div className="mt-0.5 flex items-center justify-center gap-2 text-[11px]">
+                  <div className="mt-1 flex items-center justify-center gap-1.5 text-[11px]">
+                    <DietaryTag veg={item.veg} size="xs" />
                     <span className="font-bold text-red-500">{formatINR(item.price)}</span>
-                    {isSelected && (
-                      <span className="text-[10px] uppercase tracking-wider text-neutral-400">
-                        · Tap Details
-                      </span>
-                    )}
                   </div>
                 </motion.button>
               );

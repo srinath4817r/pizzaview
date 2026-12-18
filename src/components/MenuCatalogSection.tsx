@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, ShoppingBag, Eye, Clock, Flame, X, Leaf, Plus, Minus } from 'lucide-react';
+import { Search, ShoppingBag, Eye, Clock, Flame, X, Plus, Minus } from 'lucide-react';
 import {
   CATEGORIES,
   MENU_ITEMS,
@@ -9,18 +9,20 @@ import {
 } from '../data/menu';
 import type { BagLine } from './BagDrawer';
 import { formatINR } from '../utils/currency';
-import { getIngredientThumb } from '../utils/ingredientThumb';
 import { BubbleButton } from './BubbleButton';
+import { DietaryTag } from './DietaryTag';
+
+export type DietFilter = 'all' | 'veg' | 'nonveg';
 
 interface MenuCatalogSectionProps {
   activeCategory: CategoryKey;
   searchQuery: string;
-  vegOnly: boolean;
+  dietFilter: DietFilter;
   bagLines: BagLine[];
   darkMode: boolean;
   onCategoryChange: (cat: CategoryKey) => void;
   onSearchChange: (q: string) => void;
-  onVegOnlyToggle: () => void;
+  onDietFilterChange: (diet: DietFilter) => void;
   onInspectItem: (item: MenuItem) => void;
   onQuickAdd: (item: MenuItem, e: React.MouseEvent<HTMLElement>) => void;
   onUpdateQty: (id: string, size: string, delta: number) => void;
@@ -29,12 +31,12 @@ interface MenuCatalogSectionProps {
 export const MenuCatalogSection: React.FC<MenuCatalogSectionProps> = ({
   activeCategory,
   searchQuery,
-  vegOnly,
+  dietFilter,
   bagLines,
   darkMode,
   onCategoryChange,
   onSearchChange,
-  onVegOnlyToggle,
+  onDietFilterChange,
   onInspectItem,
   onQuickAdd,
   onUpdateQty,
@@ -45,7 +47,10 @@ export const MenuCatalogSection: React.FC<MenuCatalogSectionProps> = ({
       if (activeCategory !== 'all' && item.categoryKey !== activeCategory) {
         return false;
       }
-      if (vegOnly && !item.veg) {
+      if (dietFilter === 'veg' && !item.veg) {
+        return false;
+      }
+      if (dietFilter === 'nonveg' && item.veg) {
         return false;
       }
       if (!q) return true;
@@ -56,7 +61,7 @@ export const MenuCatalogSection: React.FC<MenuCatalogSectionProps> = ({
         item.ingredients.some((ing) => ing.toLowerCase().includes(q))
       );
     });
-  }, [activeCategory, searchQuery, vegOnly]);
+  }, [activeCategory, searchQuery, dietFilter]);
 
   const activeMeta =
     CATEGORIES.find((c) => c.key === activeCategory) ?? CATEGORIES[0];
@@ -112,19 +117,46 @@ export const MenuCatalogSection: React.FC<MenuCatalogSectionProps> = ({
               )}
             </div>
 
-            <BubbleButton
-              onClick={onVegOnlyToggle}
-              className={`inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full border text-xs font-semibold transition ${
-                vegOnly
-                  ? 'bg-emerald-600 text-white border-emerald-500'
-                  : darkMode
-                  ? 'bg-zinc-900 border-white/15 text-zinc-300 hover:border-white/30'
-                  : 'bg-white border-black/12 text-neutral-700 hover:border-black/25'
+            <div
+              className={`inline-flex items-center p-1 rounded-full border ${
+                darkMode ? 'bg-zinc-900 border-white/15' : 'bg-white border-black/12'
               }`}
+              role="group"
+              aria-label="Dietary preference filter"
             >
-              <Leaf className="w-3.5 h-3.5" />
-              <span>Pure Veg</span>
-            </BubbleButton>
+              {(
+                [
+                  { key: 'all', label: 'All' },
+                  { key: 'veg', label: 'Veg' },
+                  { key: 'nonveg', label: 'Non-Veg' },
+                ] as const
+              ).map(({ key, label }) => {
+                const active = dietFilter === key;
+                const activeStyle =
+                  key === 'veg'
+                    ? 'bg-emerald-600 text-white'
+                    : key === 'nonveg'
+                    ? 'bg-[#B91C1C] text-white'
+                    : darkMode
+                    ? 'bg-white text-[#111111]'
+                    : 'bg-[#111111] text-white';
+                return (
+                  <BubbleButton
+                    key={key}
+                    onClick={() => onDietFilterChange(key)}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
+                      active
+                        ? activeStyle
+                        : darkMode
+                        ? 'text-zinc-300 hover:text-white'
+                        : 'text-neutral-700 hover:text-[#111111]'
+                    }`}
+                  >
+                    {label}
+                  </BubbleButton>
+                );
+              })}
+            </div>
           </div>
         </div>
 
@@ -186,13 +218,13 @@ export const MenuCatalogSection: React.FC<MenuCatalogSectionProps> = ({
             {filtered.length === 1 ? 'dish' : 'dishes'}
             {searchQuery ? ` matching "${searchQuery}"` : ''}
           </span>
-          {(searchQuery || vegOnly || activeCategory !== 'all') && (
+          {(searchQuery || dietFilter !== 'all' || activeCategory !== 'all') && (
             <button
               type="button"
               onClick={() => {
                 onCategoryChange('all');
                 onSearchChange('');
-                if (vegOnly) onVegOnlyToggle();
+                onDietFilterChange('all');
               }}
               className="text-red-500 hover:underline cursor-pointer"
             >
@@ -242,20 +274,15 @@ export const MenuCatalogSection: React.FC<MenuCatalogSectionProps> = ({
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2 mb-1">
-                        <div className="flex items-center gap-1.5">
-                          <img
-                            src={getIngredientThumb(item.ingredients[0] ?? item.name)}
-                            alt=""
-                            draggable={false}
-                            className="w-4 h-4 object-contain"
-                          />
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <DietaryTag veg={item.veg} size="xs" />
                           {item.badge && (
-                            <span className="text-[10px] font-bold uppercase tracking-wider text-red-500">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-red-500 truncate">
                               {item.badge}
                             </span>
                           )}
                         </div>
-                        <span className="inline-flex items-center gap-1 text-[10px] text-neutral-400">
+                        <span className="inline-flex items-center gap-1 text-[10px] text-neutral-400 shrink-0">
                           <Clock className="w-3 h-3" />
                           {item.prepMinutes}m
                         </span>

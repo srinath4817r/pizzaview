@@ -15,6 +15,7 @@ import type { MenuItem } from '../data/menu';
 import type { AuthUser } from './AuthModal';
 import { formatINR } from '../utils/currency';
 import { BubbleButton } from './BubbleButton';
+import { DietaryTag } from './DietaryTag';
 
 export type OrderMode = 'dine-in' | 'dine-out' | 'delivery';
 
@@ -167,7 +168,10 @@ export const BagDrawer: React.FC<BagDrawerProps> = ({
                       />
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-semibold truncate">{line.item.name}</p>
-                        <p className="text-[11px] text-neutral-400 mt-0.5">{line.size}</p>
+                        <div className="flex items-center gap-2 mt-0.5">
+                          <DietaryTag veg={line.item.veg} size="xs" />
+                          <span className="text-[11px] text-neutral-400 truncate">{line.size}</span>
+                        </div>
                         <p className="text-xs font-bold text-red-500 mt-1">
                           {formatINR(line.item.price * line.qty)}
                         </p>

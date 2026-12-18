@@ -4,6 +4,7 @@ import { Plus, Check, RotateCcw, ShoppingBag, Sparkles } from 'lucide-react';
 import { BUILDER_TOPPINGS, type MenuItem } from '../data/menu';
 import { formatINR } from '../utils/currency';
 import { BubbleButton } from './BubbleButton';
+import { DietaryTag } from './DietaryTag';
 
 interface PieBuilderSectionProps {
   darkMode: boolean;
@@ -407,7 +408,10 @@ export const PieBuilderSection: React.FC<PieBuilderSectionProps> = ({
                           className="w-9 h-9 object-contain shrink-0 drop-shadow-sm"
                         />
                         <div className="min-w-0">
-                          <p className="text-xs font-semibold truncate">{top.name}</p>
+                          <div className="flex items-center gap-1.5">
+                            <p className="text-xs font-semibold truncate">{top.name}</p>
+                            <DietaryTag veg={top.veg} size="xs" />
+                          </div>
                           <p className="text-[10px] text-neutral-400">{top.tag}</p>
                         </div>
                       </div>
@@ -440,10 +444,13 @@ export const PieBuilderSection: React.FC<PieBuilderSectionProps> = ({
             >
               <div className="flex items-center justify-between pb-3 border-b border-dashed border-neutral-500/30">
                 <div>
-                  <span className="text-[10px] uppercase tracking-[0.2em] text-red-500 font-bold">
-                    YOUR PIE
-                  </span>
-                  <h3 className="text-sm font-semibold mt-0.5">{PIE_SIZES[sizeIdx].label}</h3>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[10px] uppercase tracking-[0.2em] text-red-500 font-bold">
+                      YOUR PIE
+                    </span>
+                    <DietaryTag veg={toppingsList.every((t) => t.veg)} size="xs" />
+                  </div>
+                  <h3 className="text-sm font-semibold mt-1">{PIE_SIZES[sizeIdx].label}</h3>
                 </div>
                 <span className="px-2 py-0.5 rounded bg-red-600 text-white text-[10px] font-bold">
                   900°F

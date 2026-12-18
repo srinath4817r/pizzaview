@@ -6,6 +6,7 @@ import type { BagLine } from './BagDrawer';
 import { formatINR } from '../utils/currency';
 import { getIngredientThumb } from '../utils/ingredientThumb';
 import { BubbleButton } from './BubbleButton';
+import { DietaryTag } from './DietaryTag';
 
 interface ItemPreviewModalProps {
   item: MenuItem | null;
@@ -178,11 +179,7 @@ export const ItemPreviewModal: React.FC<ItemPreviewModalProps> = ({
                 <div className="flex items-start justify-between gap-4">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span
-                        className={`w-2.5 h-2.5 rounded-full ${
-                          item.veg ? 'bg-emerald-500' : 'bg-red-500'
-                        }`}
-                      />
+                      <DietaryTag veg={item.veg} size="xs" />
                       <span className="text-[10px] uppercase tracking-[0.2em] text-red-500 font-bold">
                         {item.categoryLabel}
                       </span>

@@ -4,6 +4,7 @@ import { ShoppingBag, ArrowUpRight } from 'lucide-react';
 import { SHOWCASE_CARDS, MENU_ITEMS, type MenuItem } from '../data/menu';
 import { formatINR } from '../utils/currency';
 import { BubbleButton } from './BubbleButton';
+import { DietaryTag } from './DietaryTag';
 
 interface ShowcaseStripsProps {
   onAddToBag: (item: MenuItem, e: React.MouseEvent<HTMLElement>) => void;
@@ -57,7 +58,8 @@ export const ShowcaseStrips: React.FC<ShowcaseStripsProps> = ({
                 <h2 className="font-display text-5xl sm:text-7xl uppercase leading-[0.94] tracking-tight">
                   {current.headline}
                 </h2>
-                <div className="flex items-baseline gap-4 pt-1">
+                <div className="flex flex-wrap items-center gap-3 pt-1">
+                  <DietaryTag veg={linkedItem.veg} size="sm" solid />
                   <span className="text-sm sm:text-base font-semibold uppercase tracking-[0.16em] text-white/90">
                     {current.pizzaName}
                   </span>
